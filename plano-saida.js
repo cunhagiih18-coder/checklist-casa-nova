@@ -18,6 +18,7 @@ const expenseFields = {
   carGisele: 'Financiamento do carro da Gisele', carFelipe: 'Financiamento do carro do Felipe',
   fixedInstallments: 'Demais parcelas fixas', unexpected: 'Margem para imprevistos',
 };
+const entryFields = { deposit: 'Caução (pagamento único)' };
 const costFields = { rent: 'Aluguel', condo: 'Condomínio', tax: 'IPTU mensal', other: 'Outros custos' };
 const features = {
   pets: 'Aceita animais', office: 'Espaço para escritório', workshop: 'Espaço para oficina',
@@ -31,7 +32,7 @@ let priority = '', situation = 'todos', editing = false;
 let syncing = false;
 let localFailed = false;
 let openInspections = new Set();
-let selectedCategoryId;
+let selectedCategoryId = 'overview';
 let incomingTasks;
 
 const html = value => String(value ?? '').replace(/[&<>"']/g, char =>
@@ -198,8 +199,8 @@ function render() {
   const active = document.activeElement;
   const focusKey = active && plan.contains(active) && !active.closest('dialog') ? active.outerHTML : '';
   const categories = state.categories;
-  const selectedCategory = categories.find(category => category.id === selectedCategoryId) ?? categories[0];
-  selectedCategoryId = selectedCategory?.id;
+  const selectedCategory = categories.find(category => category.id === selectedCategoryId);
+  if (!selectedCategory && selectedCategoryId !== 'properties') selectedCategoryId = 'overview';
   const tasks = categories.flatMap(category => category.items);
   const done = tasks.filter(task => task.done).length;
   const pending = tasks.filter(task => !task.done && task.priority === 'obrigatorio').length;
@@ -216,7 +217,8 @@ function render() {
     'As despesas consomem toda a renda mínima informada.' : 'A sobra fica abaixo de 15% da renda mínima.';
   openInspections = new Set([...plan.querySelectorAll('[data-inspection][open]')].map(details => details.dataset.inspection));
   plan.innerHTML = [
-    '<header class="plan-hero"><div class="top-row"><h1>Plano de saída</h1>', button('Editar finanças', 'finance'), '</div>',
+    '<div class="plan-task-layout">', planMenu(categories), '<div class="plan-category-content">',
+    '<div', selectedCategoryId === 'overview' ? '' : ' hidden', '><header class="plan-hero"><div class="top-row"><h1>Plano de saída</h1>', button('Editar finanças', 'finance'), '</div>',
     '<div class="plan-overview"><div class="plan-readiness">',
     '<div class="plan-ring" style="--ready:', ready, '%"><strong>', ready, '%</strong></div>',
     '<div><h2>Prontidão para a mudança</h2><p><strong>', done, '/', tasks.length, '</strong> tarefas concluídas</p>',
@@ -230,17 +232,17 @@ function render() {
     stat('Renda mínima de segurança', money(finance.safetyIncome)), stat('Teto de aluguel', money(finance.rentCeiling)),
     stat('Despesas mensais', money(total)), stat('Saldo projetado', money(balance)),
     stat('Resultado da simulação', level), '</div><p>', explanation, ' Simulação com os valores preenchidos.</p></section>',
-    '<section class="plan-section" aria-labelledby="plan-tasks-title"><div class="top-row"><h2 id="plan-tasks-title">Tarefas da mudança</h2>',
+    '</div><section class="plan-section" aria-label="Tarefas da mudança"', selectedCategory ? '' : ' hidden', '><div class="top-row"><h2>Tarefas da mudança</h2>',
     button(editing ? 'Concluir edição' : 'Editar tarefas', 'editing'), '</div><div class="plan-filters">',
     '<label>Prioridade<select id="plan-priority">', options({ '': 'Todas', ...priorities }, priority), '</select></label>',
     '<label>Situação<select id="plan-situation">', options(situations, situation), '</select></label>',
-    '</div>', selectedCategory ? taskLayout(categories, selectedCategoryId) : '<p class="room">Nenhuma categoria no plano.</p>',
+    '</div>', selectedCategory ? categoryCard(selectedCategory) : '',
     '</section>',
-    '<section class="plan-section" aria-labelledby="plan-properties-title"><div class="top-row"><h2 id="plan-properties-title">Comparador de imóveis</h2>',
+    '<section class="plan-section" aria-labelledby="plan-properties-title"', selectedCategoryId === 'properties' ? '' : ' hidden', '><div class="top-row"><h2 id="plan-properties-title">Comparador de imóveis</h2>',
     button('Cadastrar imóvel', 'property'), '</div>',
     state.properties.length ? '<div class="plan-properties">' + state.properties.map(propertyCard).join('') + '</div>' :
       '<p class="room">Cadastre os imóveis para comparar custos e acompanhar as vistorias.</p>',
-    '</section><p class="sync-status">Finanças e imóveis ficam salvos neste navegador.</p><div class="reset-row">', button('Restaurar Plano de saída', 'reset'),
+    '<p class="sync-status">Fotos, finanças e imóveis ficam salvos neste navegador.</p></section></div></div><div class="reset-row">', button('Restaurar Plano de saída', 'reset'),
     '<span class="sync-status" data-sync role="status"></span></div>',
     '<div data-conflict hidden>', button('Usar tarefas deste navegador', 'keep-local'),
     button('Usar tarefas sincronizadas', 'use-remote'), '</div><dialog class="plan-dialog" aria-labelledby="plan-dialog-title"></dialog>',
@@ -256,20 +258,72 @@ const categorySymbols = new Map([
   ['documentacao', '▤'], ['visitas-imoveis', '◇'], ['preparacao-mudanca', '▣'], ['primeiro-mes', '☀'],
 ]);
 
-function taskLayout(categories, selectedId) {
-  const links = categories.map(category => {
-    const current = category.id === selectedId;
-    const completed = category.items.filter(task => task.done).length;
-    return '<button type="button" class="plan-category-link" data-plan-action="category" data-id="' + html(category.id) +
-      '"' + (current ? ' aria-current="true"' : '') + '><span>' + html(category.name) +
-      '</span><span class="room-count">' + completed + '/' + category.items.length + '</span></button>';
+function planMenu(categories) {
+  const entries = [
+    { id: 'overview', name: 'Visão geral' },
+    ...categories,
+    { id: 'properties', name: 'Meus imóveis' },
+  ];
+  const links = entries.map(entry => {
+    const count = entry.items ? '<span class="room-count">' +
+      entry.items.filter(task => task.done).length + '/' + entry.items.length + '</span>' : '';
+    return '<button type="button" class="plan-category-link" data-plan-action="category" data-id="' + html(entry.id) +
+      '"' + (entry.id === selectedCategoryId ? ' aria-current="true"' : '') + '><span>' + html(entry.name) +
+      '</span>' + count + '</button>';
   }).join('');
-  const choices = categories.map(category =>
-    '<option value="' + html(category.id) + '"' + (category.id === selectedId ? ' selected' : '') +
-    '>' + html(category.name) + '</option>').join('');
-  return '<div class="plan-task-layout"><nav class="plan-category-nav" aria-label="Categorias da mudança">' + links +
-    '</nav><label class="plan-category-picker">Categoria<select id="plan-category-picker">' + choices + '</select></label>' +
-    '<div class="plan-category-content">' + categoryCard(categories.find(category => category.id === selectedId)) + '</div></div>';
+  const choices = entries.map(entry =>
+    '<option value="' + html(entry.id) + '"' + (entry.id === selectedCategoryId ? ' selected' : '') +
+    '>' + html(entry.name) + '</option>').join('');
+  return '<nav class="plan-category-nav" aria-label="Plano de saída"><strong>Plano de saída</strong>' + links +
+    '</nav><label class="plan-category-picker">Ir para<select id="plan-category-picker">' + choices + '</select></label>';
+}
+
+const guides = new Map([
+  ['orcamento-seguro', [
+    'Quanto pode custar a moradia em um mês de renda mais baixa, com as contas pagas e uma sobra para imprevistos?',
+    [
+      'Escolham uma renda líquida conservadora com base nos meses mais fracos. Contem com as entradas recorrentes.',
+      'Somem alimentação, transporte, carros, Joaquim, animais, parcelas, contas da casa e a margem para imprevistos.',
+      'Na simulação do plano, a meta é sobrar pelo menos 15% da renda mínima depois das despesas. Para estimar o teto de aluguel, tirem essa sobra desejada e as demais despesas da renda mínima.',
+      'Ao comparar anúncios, incluam condomínio e IPTU na conta mensal. Guardem caução, frete e instalações no orçamento de entrada.',
+    ],
+  ]],
+  ['documentacao', [
+    'Criem uma pasta para cada pessoa que vai assinar ou compor renda. Confirmem os formatos e prazos com a imobiliária.',
+    [
+      'Identificação com foto (CIN, RG ou CNH) e CPF, se o número não constar no documento.',
+      'Comprovante de residência recente, como conta de água, luz ou internet, conforme o que aceitarem.',
+      'Comprovantes de renda recentes. Para CLT, separem os últimos holerites. Para renda variável, perguntem se aceitam extratos, IR com recibo ou pró-labore.',
+      'Se pedirem, separem certidão de estado civil e documentos do fiador. Confiram se os arquivos estão legíveis e enviem pelo canal oficial.',
+    ],
+  ]],
+  ['preparacao-mudanca', [
+    'Organizem a mudança em três momentos para saber o que precisa estar pronto primeiro.',
+    [
+      'Assim que tiverem a data: confirmem entrega das chaves, vistoria, horário permitido e acesso do caminhão. Cotem frete e agendem água, luz, gás e internet.',
+      'Na semana anterior: meçam móveis e passagens, etiquetem as caixas por cômodo, separem documentos e objetos frágeis e combinem quem cuida do Joaquim e dos animais.',
+      'No dia: levem a caixa do primeiro dia, confiram as chaves e registrem os medidores e o estado do imóvel antes de descarregar.',
+    ],
+  ]],
+  ['visitas-imoveis', [
+    'Façam um registro por imóvel para comparar o custo mensal, o valor de entrada e o que observaram na visita.',
+    [
+      'Anotem o endereço ou bairro, o aluguel e a caução informada. Condomínio e IPTU entram na conta mensal. A caução fica separada como custo de entrada.',
+      'Fotografem cômodos, iluminação e pontos que precisam de atenção. Registrem as fotos e a vistoria no cadastro do imóvel.',
+    ],
+  ]],
+]);
+
+function categoryGuide(id) {
+  const guide = guides.get(id);
+  if (!guide) return '';
+  const [intro, steps] = guide;
+  const action = id === 'orcamento-seguro' ? button('Preencher a simulação', 'finance') :
+    id === 'visitas-imoveis' ? button('Ver meus imóveis', 'category', 'properties') : '';
+  const source = id === 'documentacao' ?
+    '<p><a href="https://www.quintoandar.com.br/ajuda/artigo/quais-documentos-o-inquilino-precisa-para-alugar-um-imovel-2kWELMJPFh5ltNHsY44HwM" target="_blank" rel="noopener noreferrer">Exemplos de documentos aceitos</a></p>' : '';
+  return '<aside class="plan-guide"><h4>Como fazer na prática</h4><p>' + intro + '</p><ol>' +
+    steps.map(step => '<li>' + step + '</li>').join('') + '</ol>' + source + action + '</aside>';
 }
 
 function categoryCard(category) {
@@ -279,7 +333,7 @@ function categoryCard(category) {
   return '<article class="room plan-category"><div class="room-head"><h3 class="room-title">' +
     '<span class="plan-symbol" aria-hidden="true">' + (categorySymbols.get(category.id) ?? '◇') + '</span>' + html(category.name) +
     '</h3><span class="room-count">' + done + '/' + category.items.length + '</span></div><p>' +
-    html(category.description) + '</p>' + progress(percent(done, category.items.length), 'Progresso de ' + category.name) +
+    html(category.description) + '</p>' + categoryGuide(category.id) + progress(percent(done, category.items.length), 'Progresso de ' + category.name) +
     (visible.length ? visible.map(task => '<div class="plan-task">' + check(html(task.name) +
       ' <small class="tag plan-priority-' + task.priority + '">' + priorities[task.priority] + '</small>', 'task', task.id, category.id, task.done) +
       (editing ? '<div class="plan-actions">' + button('Editar', 'task', task.id, category.id) +
@@ -300,13 +354,15 @@ function safeLink(value) {
 
 function propertyCard(property) {
   const link = safeLink(property.link);
+  const photos = photoGallery(property.photos ?? []);
   const inspections = seed.categories.find(category => category.id === 'visitas-imoveis').items;
   const total = sum(Object.keys(costFields).map(key => property[key]));
   const checked = inspections.filter(item => property.inspection[item.id]).length;
   return [
-    '<article class="room plan-property"><h3 class="room-title">', html(property.name), '</h3><p>', html(property.address), '</p>',
+    '<article class="room plan-property">', photos, '<h3 class="room-title">', html(property.name), '</h3><p>', html(property.address), '</p>',
     link ? '<a href="' + html(link) + '" target="_blank" rel="noopener noreferrer">Abrir anúncio</a>' : '',
-    '<div class="plan-total"><strong>', money(total), '</strong> por mês</div>',
+    '<div class="plan-total"><strong>', money(total), '</strong> por mês</div><p class="plan-deposit">Caução <strong>',
+    property.deposit == null ? 'A confirmar' : money(property.deposit), '</strong></p>',
     '<dl>', ...Object.entries(costFields).map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + money(property[key]) + '</dd></div>'),
     '<div><dt>Quartos</dt><dd>', property.bedrooms ?? '—', '</dd></div><div><dt>Vagas</dt><dd>', property.spaces ?? '—',
     '</dd></div><div><dt>Nota</dt><dd>', property.score == null ? '—' : property.score.toLocaleString('pt-BR') + '/10', '</dd></div>',
@@ -334,7 +390,7 @@ function cashFields(fields, values) {
 function dialog(title, fields, submit, syncTasks = false) {
   const modal = plan.querySelector('dialog');
   modal.innerHTML = '<form><h2 id="plan-dialog-title">' + title + '</h2>' + fields +
-    '<div class="plan-actions"><button type="submit" class="edit-toggle">Salvar</button>' +
+    '<p data-form-error role="alert"></p><div class="plan-actions"><button type="submit" class="edit-toggle">Salvar</button>' +
     '<button type="button" class="plan-button" data-cancel>Cancelar</button></div></form>';
   modal.querySelector('[data-cancel]').onclick = () => modal.close();
   const form = modal.querySelector('form');
@@ -349,7 +405,7 @@ function dialog(title, fields, submit, syncTasks = false) {
         input.reportValidity();
         return;
       }
-      values[input.name] = amount;
+      values[input.name] = input.hasAttribute('data-optional') && !input.value.trim() ? null : amount;
     }
     for (const input of form.querySelectorAll('[required]')) {
       if (!input.value.trim()) {
@@ -358,7 +414,11 @@ function dialog(title, fields, submit, syncTasks = false) {
         return;
       }
     }
-    submit(values);
+    const error = submit(values);
+    if (error) {
+      form.querySelector('[data-form-error]').textContent = error;
+      return;
+    }
     modal.close();
     save(syncTasks);
   };
@@ -376,13 +436,48 @@ function financeEditor() {
     });
 }
 
+function photoGallery(photos, editable = false) {
+  const images = photos.map((source, index) => {
+    if (!/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(source)) return '';
+    const caption = 'Foto ' + (index + 1);
+    return '<figure><img src="' + source + '" alt="' + caption + ' do imóvel" loading="lazy">' +
+      (editable ? '<button type="button" class="plan-button" data-remove-photo="' + index + '">Remover ' + caption.toLowerCase() + '</button>' : '') +
+      '</figure>';
+  }).join('');
+  return images ? '<div class="plan-photos">' + images + '</div>' : '';
+}
+
+async function compressPhoto(file) {
+  if (file.size > 15 * 1024 * 1024) throw Error('Cada arquivo deve ter até 15 MB.');
+  const image = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 900 / Math.max(image.width, image.height));
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext('2d', { alpha: false });
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.8, 0.65, 0.5, 0.35]) {
+      const photo = canvas.toDataURL('image/jpeg', quality);
+      if (photo.length < 120000) return photo;
+    }
+    throw Error('A foto ficou grande demais. Tente um arquivo menor.');
+  } finally {
+    image.close();
+  }
+}
+
 function propertyEditor(property) {
   const value = property ?? {};
+  const photos = [...(value.photos ?? [])];
   const fields = [
     field('Nome ou apelido', 'name', value.name, 'required'),
-    field('Endereço ou bairro', 'address', value.address),
+    field('Local (endereço, bairro ou cidade)', 'address', value.address),
     field('Link do anúncio', 'link', value.link, 'type="url" pattern="https?://.+"'),
     cashFields(costFields, value),
+    field(entryFields.deposit + ' (R$)', 'deposit', value.deposit == null ? '' : formatInput(value.deposit), 'inputmode="decimal" data-money data-optional'),
     field('Quartos', 'bedrooms', value.bedrooms, 'type="number" min="0" step="1"'),
     field('Vagas', 'spaces', value.spaces, 'type="number" min="0" step="1"'),
     field('Nota (0 a 10)', 'score', value.score, 'type="number" min="0" max="10" step="0.1"'),
@@ -392,10 +487,55 @@ function propertyEditor(property) {
     ...Object.entries({ positive: 'Pontos positivos', negative: 'Pontos negativos' }).map(([key, label]) =>
       '<label>' + label + '<textarea name="' + key + '">' + html(value[key]) + '</textarea></label>'),
   ];
-  dialog(property ? 'Editar imóvel' : 'Cadastrar imóvel', '<div class="plan-fields">' + fields.join('') + '</div>', values => {
+  dialog(property ? 'Editar imóvel' : 'Cadastrar imóvel', '<div class="plan-fields">' + fields.join('') + '</div>' +
+    '<fieldset><legend>Fotos do imóvel</legend><label>Adicionar até 4 fotos (JPG, PNG ou WebP)' +
+    '<input type="file" accept="image/jpeg,image/png,image/webp" multiple data-property-photos></label>' +
+    '<p data-photo-status role="status"></p><div data-photo-preview></div></fieldset>', values => {
     for (const key of ['bedrooms', 'spaces', 'score']) values[key] = values[key] === '' ? null : Number(values[key]);
-    if (property) Object.assign(property, values, { name: values.name.trim() });
-    else state.properties.push({ ...values, name: values.name.trim(), id: newId(), inspection: {} });
+    const updated = { ...property, ...values, name: values.name.trim(), photos,
+      id: property?.id ?? newId(), inspection: property?.inspection ?? {} };
+    const properties = property ? state.properties.map(item => item.id === property.id ? updated : item) :
+      [...state.properties, updated];
+    const next = { ...state, properties };
+    try { localStorage.setItem(storageKey, JSON.stringify({ ...saved, state: next })); }
+    catch { return 'Sem espaço para salvar no navegador. Remova algumas fotos e tente novamente.'; }
+    state = next;
+  });
+  const modal = plan.querySelector('dialog');
+  const picker = modal.querySelector('[data-property-photos]');
+  const preview = modal.querySelector('[data-photo-preview]');
+  const feedback = modal.querySelector('[data-photo-status]');
+  const updatePhotos = () => { preview.innerHTML = photoGallery(photos, true); };
+  updatePhotos();
+  preview.addEventListener('click', event => {
+    const remove = event.target.closest('[data-remove-photo]');
+    if (!remove) return;
+    photos.splice(Number(remove.dataset.removePhoto), 1);
+    updatePhotos();
+    picker.focus();
+  });
+  picker.addEventListener('change', async () => {
+    const files = [...picker.files];
+    if (!files.length) return;
+    picker.value = '';
+    if (files.length + photos.length > 4) {
+      feedback.textContent = 'Cada imóvel pode ter até 4 fotos.';
+      return;
+    }
+    const submit = modal.querySelector('[type=submit]');
+    submit.disabled = true;
+    picker.disabled = true;
+    feedback.textContent = 'Preparando fotos…';
+    try {
+      photos.push(...await Promise.all(files.map(compressPhoto)));
+      updatePhotos();
+      feedback.textContent = 'Fotos prontas. Salve o imóvel para guardar.';
+    } catch (error) {
+      feedback.textContent = error.name === 'Error' ? error.message : 'Não foi possível abrir uma das fotos.';
+    } finally {
+      submit.disabled = false;
+      picker.disabled = false;
+    }
   });
 }
 
@@ -420,7 +560,9 @@ plan.addEventListener('click', event => {
     case 'category':
       selectedCategoryId = id;
       render();
-      plan.querySelector('.plan-category-link[aria-current]')?.focus();
+      const selected = plan.querySelector('.plan-category-link[aria-current]');
+      if (selected?.offsetHeight) selected.focus();
+      else plan.querySelector('#plan-category-picker')?.focus();
       break;
     case 'editing': editing = !editing; render(); break;
     case 'finance': financeEditor(); break;
@@ -460,7 +602,7 @@ plan.addEventListener('click', event => {
     case 'reset':
       if (confirm('Restaurar as tarefas, as finanças e os imóveis do Plano de saída? As alterações desta área serão apagadas.')) {
         state = defaults();
-        selectedCategoryId = undefined;
+        selectedCategoryId = 'overview';
         priority = '';
         situation = 'todos';
         editing = false;
@@ -502,3 +644,4 @@ plan.addEventListener('change', event => {
 });
 
 updateNavigation();
+
