@@ -237,7 +237,7 @@
   }
   .sync-status.on{color:var(--success);}
 </style>
-<link rel="stylesheet" href="plano-saida.css?v=7faada3">
+<link rel="stylesheet" href="plano-saida.css?v=layout-unificado">
 </head>
 <body>
 <nav class="wrap plan-nav" aria-label="Áreas do checklist">
@@ -245,6 +245,12 @@
   <a href="#plano-saida">Plano de saída</a>
 </nav>
 <div class="wrap" id="compras">
+  <div class="plan-task-layout shopping-layout">
+    <nav id="shopping-rooms-nav" class="plan-category-nav" aria-label="Cômodos da lista de compras"></nav>
+    <label class="plan-category-picker" for="shopping-room-picker">Cômodo
+      <select id="shopping-room-picker"></select>
+    </label>
+    <div class="shopping-content">
 
   <div class="sync-banner" id="sync-banner" style="display:none;">
     <p>Sincronização entre aparelhos ainda não configurada — a lista está salva só neste navegador. Cole abaixo a URL do Firebase Realtime Database (veja o passo a passo que te mandei junto com este arquivo).</p>
@@ -282,6 +288,8 @@
     <button class="sync-btn" id="sync-settings-btn">configurar sincronização</button>
   </div>
 
+    </div>
+  </div>
 </div>
 
 <main id="plano-saida" class="wrap" hidden></main>
@@ -405,6 +413,7 @@ const DEFAULT_SYNC_URL = "https://casa-nova-d4a76-default-rtdb.firebaseio.com";
 let rooms = [];
 let editMode = false;
 let currentFilter = "all";
+let selectedShoppingRoom;
 let idCounter = 1;
 let syncUrl = null;
 let saveTimer = null;
@@ -532,7 +541,56 @@ function startPolling(){
 
 function fmtPrice(p){ return "R$ " + Number(p).toLocaleString('pt-BR'); }
 
+function renderShoppingRooms(){
+  if(selectedShoppingRoom !== "" && !rooms.some(room => room.id === selectedShoppingRoom)){
+    selectedShoppingRoom = rooms[0]?.id ?? "";
+  }
+
+  const choices = [{id:"", name:"Todos os cômodos"}, ...rooms];
+  const nav = document.getElementById("shopping-rooms-nav");
+  nav.replaceChildren();
+  const title = document.createElement("strong");
+  title.textContent = "Lista de compras";
+  nav.append(title);
+  const picker = document.getElementById("shopping-room-picker");
+  picker.replaceChildren();
+
+  choices.forEach(room => {
+    const current = room.id === selectedShoppingRoom;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "plan-category-link";
+    button.dataset.roomChoice = room.id;
+    if(current) button.setAttribute("aria-current", "true");
+    const label = document.createElement("span");
+    label.textContent = room.name;
+    button.append(label);
+    if(room.items){
+      const count = document.createElement("span");
+      count.className = "room-count";
+      count.textContent = room.items.filter(item => item.d).length + "/" + room.items.length;
+      button.append(count);
+    }
+    nav.append(button);
+    picker.add(new Option(room.name, room.id, false, current));
+  });
+}
+
+document.getElementById("shopping-rooms-nav").addEventListener("click", event => {
+  const button = event.target.closest("[data-room-choice]");
+  if(!button) return;
+  selectedShoppingRoom = button.dataset.roomChoice;
+  render();
+  document.querySelector("#shopping-rooms-nav [aria-current]")?.focus();
+});
+
+document.getElementById("shopping-room-picker").addEventListener("change", event => {
+  selectedShoppingRoom = event.target.value;
+  render();
+});
+
 function render(){
+  renderShoppingRooms();
   const roomsEl = document.getElementById('rooms');
   roomsEl.innerHTML = "";
 
@@ -541,6 +599,7 @@ function render(){
   rooms.forEach(room => {
     const roomEl = document.createElement('div');
     roomEl.className = 'room';
+    roomEl.hidden = selectedShoppingRoom !== '' && room.id !== selectedShoppingRoom;
     let roomDone = 0;
 
     const itemsHtml = room.items.map(it => {
@@ -712,7 +771,8 @@ function addRoom(){
   const name = prompt('Nome do novo cômodo:');
   if(!name) return;
   const icon = prompt('Um emoji pra representar (opcional):', '📦') || '📦';
-  rooms.push({id:"r"+(idCounter++), icon, name, items:[]});
+  selectedShoppingRoom = "r"+(idCounter++);
+  rooms.push({id:selectedShoppingRoom, icon, name, items:[]});
   saveState(); render();
 }
 

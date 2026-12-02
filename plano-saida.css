@@ -198,3 +198,37 @@ body.show-exit-plan {
   #plano-saida .plan-category-picker { display:grid; }
 }
 
+/* Aparência compartilhada entre a Lista de compras e o Plano de saída. */
+body {
+  --paper:#f6f8fc; --paper-line:#e3e8f0; --card:#fff;
+  --ink:#16233b; --ink-soft:#475875; --ink-faint:#7889a3;
+  background:#fff;
+  font-family:system-ui,sans-serif;
+}
+.plan-nav, #compras { max-width:1240px; }
+.plan-nav a, #compras :is(h1,button,.room-title,.room-count,.num,.tag,.price,.eyebrow,.sync-status) {
+  font-family:system-ui,sans-serif;
+}
+#compras .plan-category-picker { display:none; }
+#compras .plan-task-layout { grid-template-columns:218px minmax(0,1fr); gap:clamp(16px,3vw,32px); }
+#compras .plan-category-nav { padding:12px; border-radius:12px; background:#f6f8fc; }
+#compras header, #compras .room, #compras .add-room-card { border:1px solid var(--paper-line); border-radius:12px; }
+#compras header::before, #compras header::after { content:none; }
+#compras .rooms { grid-template-columns:minmax(0,1fr); }
+#compras .room[hidden] { display:none; }
+#compras .room { padding:clamp(16px,3vw,26px); }
+#compras .room-title { font-size:19px; }
+#compras :is(.edit-toggle,.filter-btn,.add-room-btn,.add-item-btn) { min-height:44px; }
+#compras .filter-btn.active { background:#e5edff; border-color:#d8e4ff; color:#153c91; font-weight:700; }
+#compras .progress-fill { background:#173c86; }
+#compras :is(button,input,select):focus-visible { outline:2px solid #214a9d; outline-offset:2px; }
+@media (max-width:760px) {
+  #compras .plan-task-layout { grid-template-columns:minmax(0,1fr); }
+  #compras .plan-category-nav { display:none; }
+  #compras .plan-category-picker { display:grid; gap:4px; font-size:13px; }
+  #shopping-room-picker {
+    min-height:44px; width:100%; padding:8px; border:1px solid var(--ink-faint);
+    border-radius:4px; background:var(--card); color:var(--ink); font:inherit; font-size:16px;
+  }
+}
+
