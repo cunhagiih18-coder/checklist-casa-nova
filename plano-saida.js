@@ -200,6 +200,8 @@ function render() {
   const pending = tasks.filter(task => !task.done && task.priority === 'obrigatorio').length;
   const ready = percent(done, tasks.length);
   const finance = state.finance;
+  const fundRemaining = Math.max(0, sum([finance.exitFundGoal, -finance.exitFundCurrent]));
+  const fundProgress = Math.min(100, percent(finance.exitFundCurrent, finance.exitFundGoal));
   const total = sum([finance.rentCeiling, ...Object.values(finance.monthlyExpenses)]);
   const balance = sum([finance.safetyIncome, -total]);
   const safe = balance > 0 && Math.round(balance * 100) * 100 >= Math.round(finance.safetyIncome * 100) * 15;
@@ -209,13 +211,19 @@ function render() {
     'As despesas consomem toda a renda mínima informada.' : 'A sobra fica abaixo de 15% da renda mínima.';
   openInspections = new Set([...plan.querySelectorAll('[data-inspection][open]')].map(details => details.dataset.inspection));
   plan.innerHTML = [
-    '<header><div class="top-row"><h1>Plano de saída</h1>', button('Editar finanças', 'finance'), '</div>',
-    '<div class="stats">', stat('Prontidão para a mudança', ready + '%'), stat('Tarefas concluídas', done + '/' + tasks.length),
-    stat('Obrigatórias pendentes', pending), stat('Fundo acumulado', money(finance.exitFundCurrent)),
-    stat('Meta do fundo', money(finance.exitFundGoal)), stat('Falta para a meta', money(Math.max(0, sum([finance.exitFundGoal, -finance.exitFundCurrent])))),
-    stat('Teto de aluguel', money(finance.rentCeiling)), '</div>', progress(ready, 'Prontidão para a mudança'), '</header>',
-    '<section class="room plan-section"><h2>Segurança mensal</h2><div class="stats">',
-    stat('Despesas mensais com aluguel no teto', money(total)), stat('Saldo projetado', money(balance)),
+    '<header class="plan-hero"><div class="top-row"><h1>Plano de saída</h1>', button('Editar finanças', 'finance'), '</div>',
+    '<div class="plan-overview"><div class="plan-readiness">',
+    '<div class="plan-ring" style="--ready:', ready, '%"><strong>', ready, '%</strong></div>',
+    '<div><h2>Prontidão para a mudança</h2><p><strong>', done, '/', tasks.length, '</strong> tarefas concluídas</p>',
+    '<p class="plan-required"><strong>', pending, '</strong> obrigatórias pendentes</p></div></div>',
+    '<div class="plan-fund"><h2>Fundo de saída</h2><p class="plan-fund-value">', money(finance.exitFundCurrent), '</p>',
+    progress(fundProgress, 'Progresso do fundo de saída'),
+    '<dl><div><dt>Meta</dt><dd>', money(finance.exitFundGoal), '</dd></div>',
+    '<div><dt>Falta para a meta</dt><dd>', money(fundRemaining), '</dd></div></dl></div></div></header>',
+    '<section class="room plan-section plan-safety" data-level="', safe ? 'safe' : balance < 0 ? 'risk' : 'warning',
+    '"><h2>Segurança mensal</h2><div class="stats">',
+    stat('Renda mínima de segurança', money(finance.safetyIncome)), stat('Teto de aluguel', money(finance.rentCeiling)),
+    stat('Despesas mensais', money(total)), stat('Saldo projetado', money(balance)),
     stat('Resultado da simulação', level), '</div><p>', explanation, ' Simulação com os valores preenchidos.</p></section>',
     '<section class="plan-section" aria-labelledby="plan-tasks-title"><div class="top-row"><h2 id="plan-tasks-title">Tarefas da mudança</h2>',
     button(editing ? 'Concluir edição' : 'Editar tarefas', 'editing'), '</div><div class="plan-filters">',
@@ -237,15 +245,21 @@ function render() {
   }
 }
 
+const categorySymbols = new Map([
+  ['orcamento-seguro', '◈'], ['fundo-entrada', '◎'], ['requisitos-casa', '⌂'],
+  ['documentacao', '▤'], ['visitas-imoveis', '◇'], ['preparacao-mudanca', '▣'], ['primeiro-mes', '☀'],
+]);
+
 function categoryCard(category) {
   const done = category.items.filter(task => task.done).length;
   const visible = category.items.filter(task => (!priority || task.priority === priority) &&
     (situation === 'todos' || Boolean(task.done) === (situation === 'concluidos')));
-  return '<article class="room"><div class="room-head"><h3 class="room-title">' + html(category.name) +
+  return '<article class="room plan-category"><div class="room-head"><h3 class="room-title">' +
+    '<span class="plan-symbol" aria-hidden="true">' + (categorySymbols.get(category.id) ?? '◇') + '</span>' + html(category.name) +
     '</h3><span class="room-count">' + done + '/' + category.items.length + '</span></div><p>' +
     html(category.description) + '</p>' + progress(percent(done, category.items.length), 'Progresso de ' + category.name) +
     (visible.length ? visible.map(task => '<div class="plan-task">' + check(html(task.name) +
-      ' <small class="tag">' + priorities[task.priority] + '</small>', 'task', task.id, category.id, task.done) +
+      ' <small class="tag plan-priority-' + task.priority + '">' + priorities[task.priority] + '</small>', 'task', task.id, category.id, task.done) +
       (editing ? '<div class="plan-actions">' + button('Editar', 'task', task.id, category.id) +
         button('Excluir', 'delete-task', task.id, category.id) + '</div>' : '') + '</div>').join('') :
       '<p>Nenhuma tarefa para os filtros selecionados.</p>') +
