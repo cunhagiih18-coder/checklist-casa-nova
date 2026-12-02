@@ -237,9 +237,14 @@
   }
   .sync-status.on{color:var(--success);}
 </style>
+<link rel="stylesheet" href="plano-saida.css">
 </head>
 <body>
-<div class="wrap">
+<nav class="wrap plan-nav" aria-label="Áreas do checklist">
+  <a href="#compras" aria-current="page">Lista de compras</a>
+  <a href="#plano-saida">Plano de saída</a>
+</nav>
+<div class="wrap" id="compras">
 
   <div class="sync-banner" id="sync-banner" style="display:none;">
     <p>Sincronização entre aparelhos ainda não configurada — a lista está salva só neste navegador. Cole abaixo a URL do Firebase Realtime Database (veja o passo a passo que te mandei junto com este arquivo).</p>
@@ -278,6 +283,8 @@
   </div>
 
 </div>
+
+<main id="plano-saida" class="wrap" hidden></main>
 
 <script>
 const DEFAULT_DATA = [
@@ -764,5 +771,6 @@ async function init(){
 
 init();
 </script>
+<script type="module" src="plano-saida.js"></script>
 </body>
 </html>
