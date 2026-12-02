@@ -1,0 +1,41 @@
+.plan-nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
+.plan-nav a, .plan-button {
+  display:inline-flex; align-items:center; min-height:44px; padding:8px 16px;
+  border:1px solid var(--ink-faint); border-radius:100px; background:var(--card);
+  color:var(--ink); text-decoration:none; font:500 12px 'JetBrains Mono',monospace; cursor:pointer;
+}
+.plan-nav a[aria-current="page"] { background:var(--ink); border-color:var(--ink); color:var(--card); }
+.plan-nav a:focus-visible, #plano-saida :focus-visible { outline:2px solid var(--clay); outline-offset:3px; }
+.plan-section { margin-bottom:24px; }
+.plan-section > .top-row { margin-bottom:12px; align-items:center; }
+#plano-saida h2 { font:600 24px 'Fraunces',serif; margin:0 0 10px; }
+#plano-saida h3 { margin:0; }
+#plano-saida .room p { color:var(--ink-soft); line-height:1.45; overflow-wrap:anywhere; }
+#plano-saida .num { overflow-wrap:anywhere; }
+.plan-progress { display:block; width:100%; height:8px; accent-color:var(--ink); margin:0 0 12px; }
+.plan-filters, .plan-actions { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0; }
+.plan-task + .plan-task { border-top:1px solid var(--paper-line); }
+#plano-saida .plan-check { min-height:44px; border:0; overflow-wrap:anywhere; }
+.plan-check small { display:block; width:fit-content; margin-top:3px; color:var(--ink-soft); }
+.plan-properties { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
+.plan-property { min-width:0; overflow-wrap:anywhere; }
+.plan-property dt, .plan-property dd { margin:0; }
+.plan-property dl div { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid var(--paper-line); }
+.plan-property dd { text-align:right; }
+.plan-total { margin:12px 0; font-size:14px; }
+#plano-saida summary { min-height:44px; padding:12px 0; cursor:pointer; }
+.plan-dialog {
+  width:min(640px,calc(100% - 24px)); max-height:calc(100dvh - 24px); padding:20px;
+  background:var(--card); color:var(--ink); border:1px solid var(--ink-faint); border-radius:4px;
+}
+.plan-dialog::backdrop { background:#1b3a5c80; }
+.plan-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.plan-dialog fieldset { margin:16px 0; min-width:0; border:1px solid var(--paper-line); }
+#plano-saida label:has(> select), .plan-dialog label { display:grid; gap:4px; font-size:13px; }
+#plano-saida select, .plan-dialog input, .plan-dialog textarea {
+  min-height:44px; width:100%; padding:8px; border:1px solid var(--ink-faint); border-radius:4px;
+  color:var(--ink); background:var(--card); font:inherit; font-size:16px;
+}
+.plan-dialog textarea { min-height:84px; resize:vertical; }
+@media (max-width:740px) { .plan-properties { grid-template-columns:1fr; } }
+@media (max-width:480px) { .plan-fields { grid-template-columns:1fr; } }

@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "title": "Plano de saída",
+  "priorities": {
+    "obrigatorio": "Obrigatório antes da mudança",
+    "importante": "Importante",
+    "depois": "Pode ser resolvido depois"
+  },
+  "financialDefaults": {
+    "averageNetIncome": 0,
+    "safetyIncome": 0,
+    "rentCeiling": 0,
+    "exitFundGoal": 0,
+    "exitFundCurrent": 0,
+    "monthlyExpenses": {
+      "water": 0,
+      "electricity": 0,
+      "internet": 0,
+      "gas": 0,
+      "food": 0,
+      "transport": 0,
+      "joaquim": 0,
+      "pets": 0,
+      "carGisele": 0,
+      "carFelipe": 0,
+      "fixedInstallments": 0,
+      "unexpected": 0
+    }
+  },
+  "categories": [
+    {
+      "id": "orcamento-seguro",
+      "name": "Orçamento seguro",
+      "description": "Descobrir quanto a nova casa pode custar sem depender de um mês excepcional de renda.",
+      "items": [
+        {"id":"somar-renda-media","name":"Somar a renda líquida média do casal","priority":"obrigatorio"},
+        {"id":"definir-renda-seguranca","name":"Definir a renda mínima de segurança para a simulação","priority":"obrigatorio"},
+        {"id":"listar-parcelas","name":"Listar parcelas e despesas fixas que continuarão após a mudança","priority":"obrigatorio"},
+        {"id":"financiamento-gisele","name":"Incluir o financiamento do carro da Gisele","priority":"obrigatorio"},
+        {"id":"financiamento-felipe","name":"Incluir o financiamento do carro do Felipe","priority":"obrigatorio"},
+        {"id":"teto-aluguel","name":"Definir o teto de aluguel","priority":"obrigatorio"},
+        {"id":"estimar-agua","name":"Estimar a conta de água","priority":"importante"},
+        {"id":"estimar-energia","name":"Estimar a conta de energia","priority":"importante"},
+        {"id":"estimar-internet","name":"Estimar internet","priority":"importante"},
+        {"id":"estimar-gas","name":"Estimar gás","priority":"importante"},
+        {"id":"estimar-alimentacao","name":"Estimar alimentação","priority":"obrigatorio"},
+        {"id":"estimar-transporte","name":"Estimar combustível e deslocamentos","priority":"obrigatorio"},
+        {"id":"despesas-joaquim","name":"Incluir despesas do Joaquim","priority":"obrigatorio"},
+        {"id":"despesas-animais","name":"Incluir despesas dos animais","priority":"obrigatorio"},
+        {"id":"valor-imprevistos","name":"Definir uma margem mensal para imprevistos","priority":"importante"},
+        {"id":"simular-mes-fraco","name":"Simular o orçamento usando uma renda abaixo da média","priority":"obrigatorio"}
+      ]
+    },
+    {
+      "id": "fundo-entrada",
+      "name": "Fundo de entrada",
+      "description": "Reservar o custo de entrada e proteger pelo menos o primeiro mês da nova casa.",
+      "items": [
+        {"id":"primeiro-aluguel","name":"Reservar o primeiro aluguel","priority":"obrigatorio"},
+        {"id":"garantia-locacao","name":"Reservar caução, seguro-fiança ou outra garantia","priority":"obrigatorio"},
+        {"id":"taxas-contrato","name":"Reservar possíveis taxas de contrato e vistoria","priority":"importante"},
+        {"id":"frete-mudanca","name":"Reservar o valor do frete/mudança","priority":"obrigatorio"},
+        {"id":"instalacao-internet","name":"Reservar instalação ou transferência da internet","priority":"importante"},
+        {"id":"primeiro-mercado","name":"Reservar a primeira compra de mercado","priority":"obrigatorio"},
+        {"id":"produtos-limpeza","name":"Reservar produtos de limpeza e consumo inicial","priority":"importante"},
+        {"id":"botijao-gas","name":"Reservar botijão de gás, se necessário","priority":"importante"},
+        {"id":"adaptacoes-iniciais","name":"Reservar pequenos reparos e instalações","priority":"importante"},
+        {"id":"um-mes-reserva","name":"Preservar pelo menos um mês completo de despesas","priority":"obrigatorio"},
+        {"id":"reserva-emergencia","name":"Manter uma reserva de emergência separada da mudança","priority":"obrigatorio"}
+      ]
+    },
+    {
+      "id": "requisitos-casa",
+      "name": "Requisitos da casa",
+      "description": "Separar o que é indispensável do que seria apenas desejável no imóvel.",
+      "items": [
+        {"id":"cidades-regioes","name":"Definir cidades, bairros e regiões possíveis","priority":"obrigatorio"},
+        {"id":"valor-maximo","name":"Definir valor máximo de aluguel e custos adicionais","priority":"obrigatorio"},
+        {"id":"quartos-minimos","name":"Definir o número mínimo de quartos","priority":"obrigatorio"},
+        {"id":"espaco-joaquim","name":"Garantir espaço adequado para o Joaquim","priority":"obrigatorio"},
+        {"id":"espaco-gisele","name":"Garantir espaço de trabalho para a Gisele","priority":"obrigatorio"},
+        {"id":"espaco-oficina","name":"Avaliar espaço para a oficina do Felipe","priority":"importante"},
+        {"id":"garagem","name":"Confirmar garagem e vagas necessárias","priority":"obrigatorio"},
+        {"id":"aceita-animais","name":"Confirmar que o imóvel aceita animais","priority":"obrigatorio"},
+        {"id":"area-animais","name":"Verificar pátio ou área segura para os animais","priority":"obrigatorio"},
+        {"id":"internet-endereco","name":"Confirmar disponibilidade de boa internet no endereço","priority":"obrigatorio"},
+        {"id":"seguranca-rua","name":"Avaliar a segurança da rua e arredores","priority":"obrigatorio"},
+        {"id":"distancia-joaquim","name":"Avaliar distância da escola e atividades do Joaquim","priority":"importante"},
+        {"id":"distancia-trabalho","name":"Avaliar deslocamentos de trabalho e clientes","priority":"importante"},
+        {"id":"umidade-ventilacao","name":"Verificar umidade, infiltração, sol e ventilação","priority":"obrigatorio"},
+        {"id":"instalacao-eletrica","name":"Verificar instalação elétrica para PCs e ferramentas","priority":"obrigatorio"},
+        {"id":"tensao-chuveiro","name":"Conferir tensão elétrica e instalação do chuveiro","priority":"importante"},
+        {"id":"lavanderia-estrutura","name":"Conferir espaço e ligações para máquina e secadora","priority":"obrigatorio"}
+      ]
+    },
+    {
+      "id": "documentacao",
+      "name": "Documentação",
+      "description": "Deixar o cadastro pronto para não perder um bom imóvel por demora.",
+      "items": [
+        {"id":"documentos-pessoais","name":"Separar documentos pessoais","priority":"obrigatorio"},
+        {"id":"comprovantes-renda","name":"Separar comprovantes de renda","priority":"obrigatorio"},
+        {"id":"extratos","name":"Separar extratos bancários, caso sejam solicitados","priority":"importante"},
+        {"id":"comprovante-endereco","name":"Separar comprovante de endereço","priority":"obrigatorio"},
+        {"id":"documentos-me","name":"Separar documentos do ME","priority":"importante"},
+        {"id":"declaracao-ir","name":"Separar declaração de Imposto de Renda, se necessário","priority":"importante"},
+        {"id":"tipo-garantia","name":"Definir caução, fiador ou seguro-fiança","priority":"obrigatorio"},
+        {"id":"consultar-cpf","name":"Verificar antecipadamente possíveis restrições cadastrais","priority":"obrigatorio"},
+        {"id":"referencias","name":"Separar referências cadastrais, se solicitadas","priority":"importante"}
+      ]
+    },
+    {
+      "id": "visitas-imoveis",
+      "name": "Visitas aos imóveis",
+      "description": "Aplicar a mesma vistoria a todos os imóveis para comparar sem depender da emoção da visita.",
+      "items": [
+        {"id":"fotografar-ambientes","name":"Fotografar todos os ambientes e detalhes","priority":"importante"},
+        {"id":"testar-agua","name":"Testar torneiras, descarga e pressão da água","priority":"obrigatorio"},
+        {"id":"testar-tomadas","name":"Testar tomadas e observar o quadro elétrico","priority":"obrigatorio"},
+        {"id":"procurar-infiltracao","name":"Procurar sinais de infiltração e mofo","priority":"obrigatorio"},
+        {"id":"conferir-telhado","name":"Conferir telhado, forro e sinais de goteira","priority":"obrigatorio"},
+        {"id":"portas-janelas","name":"Conferir portas, janelas e fechaduras","priority":"importante"},
+        {"id":"incidencia-sol","name":"Verificar incidência de sol e ventilação","priority":"importante"},
+        {"id":"avaliar-barulho","name":"Avaliar barulho da rua e vizinhança","priority":"importante"},
+        {"id":"internet-celular","name":"Conferir sinal de celular e disponibilidade de internet","priority":"obrigatorio"},
+        {"id":"custos-extras","name":"Confirmar água, energia, condomínio, IPTU e lixo","priority":"obrigatorio"},
+        {"id":"regras-animais","name":"Confirmar por escrito as regras para animais","priority":"obrigatorio"},
+        {"id":"seguranca-crianca-pets","name":"Avaliar segurança para Joaquim e animais","priority":"obrigatorio"},
+        {"id":"adaptacoes","name":"Estimar adaptações necessárias e seus custos","priority":"importante"},
+        {"id":"ler-contrato","name":"Ler o contrato antes de pagar qualquer valor","priority":"obrigatorio"}
+      ]
+    },
+    {
+      "id": "preparacao-mudanca",
+      "name": "Preparação da mudança",
+      "description": "Organizar a saída, a logística e os primeiros dias na nova casa.",
+      "items": [
+        {"id":"data-provavel","name":"Definir a data provável da mudança","priority":"obrigatorio"},
+        {"id":"triagem-bens","name":"Separar o que vai, vende, doa ou descarta","priority":"importante"},
+        {"id":"medir-moveis","name":"Medir móveis, portas, corredores e acessos","priority":"obrigatorio"},
+        {"id":"orcamentos-frete","name":"Solicitar orçamentos de frete","priority":"obrigatorio"},
+        {"id":"caixas-embalagens","name":"Conseguir caixas e material de embalagem","priority":"importante"},
+        {"id":"embalar-ambiente","name":"Embalar e identificar caixas por ambiente","priority":"importante"},
+        {"id":"documentos-valores","name":"Separar documentos e objetos de valor para transporte pessoal","priority":"obrigatorio"},
+        {"id":"mala-primeiros-dias","name":"Preparar uma mala para os primeiros dias","priority":"importante"},
+        {"id":"caixa-sobrevivencia","name":"Preparar a caixa de sobrevivência da mudança","priority":"obrigatorio"},
+        {"id":"transporte-animais","name":"Organizar o transporte seguro dos animais","priority":"obrigatorio"},
+        {"id":"dia-joaquim","name":"Organizar como será o dia da mudança para o Joaquim","priority":"obrigatorio"},
+        {"id":"transferir-internet","name":"Contratar ou transferir a internet","priority":"obrigatorio"},
+        {"id":"titularidade-energia","name":"Solicitar ligação ou troca de titularidade da energia","priority":"obrigatorio"},
+        {"id":"ligacao-agua","name":"Solicitar ligação ou troca de titularidade da água","priority":"obrigatorio"},
+        {"id":"vistoria-entrada","name":"Fazer vistoria de entrada completa, com fotos e vídeos","priority":"obrigatorio"}
+      ]
+    },
+    {
+      "id": "primeiro-mes",
+      "name": "Primeiro mês",
+      "description": "Usar os primeiros 30 dias para transformar estimativas em um orçamento real.",
+      "items": [
+        {"id":"registrar-despesas","name":"Registrar todas as despesas reais","priority":"obrigatorio"},
+        {"id":"conferir-consumos","name":"Conferir o consumo de energia e água","priority":"importante"},
+        {"id":"ajustar-orcamento","name":"Ajustar o orçamento doméstico com os valores reais","priority":"obrigatorio"},
+        {"id":"divisao-contas","name":"Definir a divisão e responsabilidade das contas","priority":"obrigatorio"},
+        {"id":"rotina-compras","name":"Definir uma rotina de mercado e compras domésticas","priority":"importante"},
+        {"id":"calendario-pagamentos","name":"Criar calendário de pagamentos","priority":"obrigatorio"},
+        {"id":"preservar-reserva","name":"Manter a reserva de emergência intacta","priority":"obrigatorio"},
+        {"id":"comprar-so-falta","name":"Comprar apenas o que fizer falta de verdade","priority":"importante"},
+        {"id":"revisao-30-dias","name":"Revisar o orçamento após 30 dias","priority":"obrigatorio"}
+      ]
+    }
+  ],
+  "survivalBox": [
+    "Papel higiênico",
+    "Toalhas",
+    "Roupa de cama",
+    "Remédios de uso necessário",
+    "Carregadores",
+    "Extensão e adaptadores",
+    "Ferramentas básicas",
+    "Café, copos e talheres",
+    "Produtos de limpeza",
+    "Comida fácil para o primeiro dia"
+  ]
+}
+
