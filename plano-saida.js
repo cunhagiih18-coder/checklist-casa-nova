@@ -31,6 +31,7 @@ let priority = '', situation = 'todos', editing = false;
 let syncing = false;
 let localFailed = false;
 let openInspections = new Set();
+let selectedCategoryId;
 let incomingTasks;
 
 const html = value => String(value ?? '').replace(/[&<>"']/g, char =>
@@ -50,6 +51,7 @@ function parseMoney(value) {
 
 function updateNavigation() {
   const showPlan = location.hash === '#plano-saida';
+  document.body.classList.toggle('show-exit-plan', showPlan);
   shopping.hidden = showPlan;
   plan.hidden = !showPlan;
   navigation.forEach((link, index) => {
@@ -195,7 +197,10 @@ function progress(value, label) {
 function render() {
   const active = document.activeElement;
   const focusKey = active && plan.contains(active) && !active.closest('dialog') ? active.outerHTML : '';
-  const tasks = state.categories.flatMap(category => category.items);
+  const categories = state.categories;
+  const selectedCategory = categories.find(category => category.id === selectedCategoryId) ?? categories[0];
+  selectedCategoryId = selectedCategory?.id;
+  const tasks = categories.flatMap(category => category.items);
   const done = tasks.filter(task => task.done).length;
   const pending = tasks.filter(task => !task.done && task.priority === 'obrigatorio').length;
   const ready = percent(done, tasks.length);
@@ -229,7 +234,8 @@ function render() {
     button(editing ? 'Concluir edição' : 'Editar tarefas', 'editing'), '</div><div class="plan-filters">',
     '<label>Prioridade<select id="plan-priority">', options({ '': 'Todas', ...priorities }, priority), '</select></label>',
     '<label>Situação<select id="plan-situation">', options(situations, situation), '</select></label>',
-    '</div><div class="rooms">', state.categories.map(categoryCard).join(''), '</div></section>',
+    '</div>', selectedCategory ? taskLayout(categories, selectedCategoryId) : '<p class="room">Nenhuma categoria no plano.</p>',
+    '</section>',
     '<section class="plan-section" aria-labelledby="plan-properties-title"><div class="top-row"><h2 id="plan-properties-title">Comparador de imóveis</h2>',
     button('Cadastrar imóvel', 'property'), '</div>',
     state.properties.length ? '<div class="plan-properties">' + state.properties.map(propertyCard).join('') + '</div>' :
@@ -249,6 +255,22 @@ const categorySymbols = new Map([
   ['orcamento-seguro', '◈'], ['fundo-entrada', '◎'], ['requisitos-casa', '⌂'],
   ['documentacao', '▤'], ['visitas-imoveis', '◇'], ['preparacao-mudanca', '▣'], ['primeiro-mes', '☀'],
 ]);
+
+function taskLayout(categories, selectedId) {
+  const links = categories.map(category => {
+    const current = category.id === selectedId;
+    const completed = category.items.filter(task => task.done).length;
+    return '<button type="button" class="plan-category-link" data-plan-action="category" data-id="' + html(category.id) +
+      '"' + (current ? ' aria-current="true"' : '') + '><span>' + html(category.name) +
+      '</span><span class="room-count">' + completed + '/' + category.items.length + '</span></button>';
+  }).join('');
+  const choices = categories.map(category =>
+    '<option value="' + html(category.id) + '"' + (category.id === selectedId ? ' selected' : '') +
+    '>' + html(category.name) + '</option>').join('');
+  return '<div class="plan-task-layout"><nav class="plan-category-nav" aria-label="Categorias da mudança">' + links +
+    '</nav><label class="plan-category-picker">Categoria<select id="plan-category-picker">' + choices + '</select></label>' +
+    '<div class="plan-category-content">' + categoryCard(categories.find(category => category.id === selectedId)) + '</div></div>';
+}
 
 function categoryCard(category) {
   const done = category.items.filter(task => task.done).length;
@@ -395,6 +417,11 @@ plan.addEventListener('click', event => {
   const { planAction, id, category } = control.dataset;
   const group = state.categories.find(item => item.id === category);
   switch (planAction) {
+    case 'category':
+      selectedCategoryId = id;
+      render();
+      plan.querySelector('.plan-category-link[aria-current]')?.focus();
+      break;
     case 'editing': editing = !editing; render(); break;
     case 'finance': financeEditor(); break;
     case 'task': taskEditor(group, id); break;
@@ -433,6 +460,7 @@ plan.addEventListener('click', event => {
     case 'reset':
       if (confirm('Restaurar as tarefas, as finanças e os imóveis do Plano de saída? As alterações desta área serão apagadas.')) {
         state = defaults();
+        selectedCategoryId = undefined;
         priority = '';
         situation = 'todos';
         editing = false;
@@ -446,7 +474,11 @@ plan.addEventListener('click', event => {
 plan.addEventListener('change', event => {
   const input = event.target;
   const { check, id, owner, propertyStatus } = input.dataset;
-  if (input.id === 'plan-priority' || input.id === 'plan-situation') {
+  if (input.id === 'plan-category-picker') {
+    selectedCategoryId = input.value;
+    render();
+    plan.querySelector('#plan-category-picker').focus();
+  } else if (input.id === 'plan-priority' || input.id === 'plan-situation') {
     if (input.id === 'plan-priority') priority = input.value;
     else situation = input.value;
     render();

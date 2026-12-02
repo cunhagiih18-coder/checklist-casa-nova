@@ -91,3 +91,67 @@
   .plan-ring strong { font-size:18px; }
 }
 
+body.show-exit-plan { background:#f7f5ef; }
+
+.plan-task-layout {
+  display:grid;
+  grid-template-columns:minmax(205px, 0.32fr) minmax(0, 1fr);
+  gap:20px;
+  align-items:start;
+}
+.plan-category-nav {
+  position:sticky;
+  top:16px;
+  display:grid;
+  gap:5px;
+  padding:8px;
+  border:1px solid var(--paper-line);
+  border-radius:8px;
+  background:var(--card);
+}
+.plan-category-link {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) auto;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:46px;
+  padding:9px 11px;
+  border:0;
+  border-radius:5px;
+  color:var(--ink);
+  background:transparent;
+  text-align:left;
+  font:500 13px/1.35 'Inter',sans-serif;
+  cursor:pointer;
+}
+.plan-category-link:hover { background:#eaf0f4; }
+.plan-category-link[aria-current] { color:var(--card); background:var(--ink); }
+.plan-category-link[aria-current] .room-count { color:#edf2f8; }
+#plano-saida .plan-category-picker { display:none; }
+.plan-category-content .plan-category {
+  background:#fffefa;
+  border-radius:8px;
+  padding:clamp(16px, 3vw, 26px);
+}
+.plan-category-content .plan-check {
+  padding:10px 4px;
+  align-items:flex-start;
+}
+.plan-category-content .plan-check input { margin-top:2px; }
+.plan-category-content .plan-progress {
+  appearance:none;
+  border:0;
+  border-radius:5px;
+  background:#e9e5da;
+  overflow:hidden;
+}
+.plan-category-content .plan-progress::-webkit-progress-bar { background:#e9e5da; }
+.plan-category-content .plan-progress::-webkit-progress-value { background:var(--ink); border-radius:5px; }
+.plan-category-content .plan-progress::-moz-progress-bar { background:var(--ink); border-radius:5px; }
+@media (max-width:650px) {
+  .plan-task-layout { grid-template-columns:1fr; gap:12px; }
+  .plan-category-nav { display:none; }
+  #plano-saida .plan-category-picker { display:grid; }
+}
+
